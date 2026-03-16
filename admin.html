@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админка | Портфолио архитектора</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Стили админки */
+        body {
+            background: var(--bg-gray);
+            min-height: 100vh;
+        }
+
+        /* Страница входа */
+        .login-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--bg-light) 0%, var(--bg-gray) 100%);
+            padding: 20px;
+        }
+
+        .login-box {
+            background: var(--bg-white);
+            padding: 48px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+        }
+
+        .login-box h1 {
+            font-size: 1.75rem;
+            margin-bottom: 8px;
+            color: var(--text-dark);
+        }
+
+        .login-box p {
+            color: var(--text-medium);
+            margin-bottom: 32px;
+        }
+
+        .login-box .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .login-box label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-dark);
+            font-size: 0.9rem;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .login-box input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(91, 127, 163, 0.1);
+        }
+
+        .login-box .btn {
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .login-error {
+            background: #FEE2E2;
+            color: #DC2626;
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        /* Админ-панель */
+        .admin-wrapper {
+            display: none;
+        }
+
+        .admin-wrapper.active {
+            display: block;
+        }
+
+        .admin-header {
+            background: var(--bg-white);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .admin-header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-header h1 {
+            font-size: 1.25rem;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .admin-header h1 i {
+            color: var(--primary);
+        }
+
+        .admin-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .admin-main {
+            padding: 32px 0;
+        }
+
+        .admin-grid {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 32px;
+            align-items: start;
+        }
+
+        /* Сайдбар */
+        .admin-sidebar {
+            background: var(--bg-white);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            border: 1px solid var(--border);
+            position: sticky;
+            top: 100px;
+        }
+
+        .admin-nav {
+            list-style: none;
+        }
+
+        .admin-nav li {
+            margin-bottom: 4px;
+        }
+
+        .admin-nav a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            color: var(--text-medium);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+
+        .admin-nav a:hover,
+        .admin-nav a.active {
+            background: rgba(91, 127, 163, 0.1);
+            color: var(--primary);
+        }
+
+        .admin-nav a i {
+            width: 18px;
+            text-align: center;
+        }
+
+        /* Контент админки */
+        .admin-content {
+            background: var(--bg-white);
+            border-radius: var(--radius-lg);
+            padding: 32px;
+            border: 1px solid var(--border);
+        }
+
+        .admin-section {
+            display: none;
+        }
+
+        .admin-section.active {
+            display: block;
+        }
+
+        .section-header {
+            margin-bottom: 28px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-header h2 {
+            font-size: 1.5rem;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-header h2 i {
+            color: var(--primary);
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-dark);
+            font-size: 0.9rem;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="email"],
+        .form-group input[type="tel"],
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            font-family: inherit;
+            transition: var(--transition);
+            background: var(--bg-light);
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: var(--bg-white);
+            box-shadow: 0 0 0 4px rgba(91, 127, 163, 0.1);
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        /* Загрузка изображений */
+        .image-upload {
+            border: 2px dashed var(--border);
+            border-radius: var(--radius-lg);
+            padding: 32px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            background: var(--bg-light);
+        }
+
+        .image-upload:hover {
+            border-color: var(--primary);
+            background: rgba(91, 127, 163, 0.05);
+        }
+
+        .image-upload i {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 12px;
+        }
+
+        .image-upload p {
+            color: var(--text-medium);
+            font-size: 0.9rem;
+        }
+
+        .image-upload input {
+            display: none;
+        }
+
+        .image-preview {
+            margin-top: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 16px;
+        }
+
+        .preview-item {
+            position: relative;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            aspect-ratio: 4/3;
+            background: var(--bg-gray);
+        }
+
+        .preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .preview-item .remove-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 28px;
+            height: 28px;
+            background: rgba(220, 38, 38, 0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            transition: var(--transition);
+        }
+
+        .preview-item .remove-btn:hover {
+            background: #DC2626;
+            transform: scale(1.1);
+        }
+
+        /* Кнопки */
+        .btn-admin {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border-radius: var(--radius-md);
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            font-family: inherit;
+        }
+
+        .btn-admin.primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+
+        .btn-admin.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(91, 127, 163, 0.3);
+        }
+
+        .btn-admin.secondary {
+            background: var(--bg-light);
+            color: var(--text-dark);
+            border: 1px solid var(--border);
+        }
+
+        .btn-admin.secondary:hover {
+            background: var(--bg-gray);
+        }
+
+        .btn-admin.danger {
+            background: #FEE2E2;
+            color: #DC2626;
+        }
+
+        .btn-admin.danger:hover {
+            background: #FECACA;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 24px;
+        }
+
+        /* Сообщения */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            padding: 16px 24px;
+            border-radius: var(--radius-md);
+            font-weight: 500;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.success {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+
+        .toast.error {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+
+        /* Карточки проектов в админке */
+        .project-list {
+            display: grid;
+            gap: 16px;
+        }
+
+        .project-item {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            background: var(--bg-light);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            align-items: center;
+        }
+
+        .project-item img {
+            width: 120px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: var(--radius-sm);
+        }
+
+        .project-item-info {
+            flex: 1;
+        }
+
+        .project-item-info h4 {
+            font-size: 1rem;
+            margin-bottom: 4px;
+            color: var(--text-dark);
+        }
+
+        .project-item-info p {
+            font-size: 0.85rem;
+            color: var(--text-medium);
+        }
+
+        .project-item-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .project-item-actions button {
+            padding: 8px 12px;
+            font-size: 0.8rem;
+        }
+
+        /* Адаптивность админки */
+        @media (max-width: 900px) {
+            .admin-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .admin-sidebar {
+                position: static;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .login-box {
+                padding: 32px 24px;
+            }
+
+            .admin-content {
+                padding: 20px;
+            }
+
+            .project-item {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .project-item img {
+                width: 100%;
+                height: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Страница входа -->
+    <div class="login-page" id="loginPage">
+        <div class="login-box">
+            <h1><i class="fas fa-shield-alt" style="color: var(--primary); margin-right: 8px;"></i> Вход в админку</h1>
+            <p>Введите логин и пароль для доступа</p>
+            <div class="login-error" id="loginError">
+                <i class="fas fa-exclamation-circle"></i> Неверный логин или пароль
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Логин</label>
+                    <input type="text" id="username" placeholder="Введите логин" required autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label for="password">Пароль</label>
+                    <input type="password" id="password" placeholder="Введите пароль" required autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-sign-in-alt"></i> Войти
+                </button>
+            </form>
+            <p style="margin-top: 24px; font-size: 0.85rem; color: var(--text-light);">
+                <i class="fas fa-info-circle"></i> Логин: <strong>admin</strong>, Пароль: <strong>portfolio2025</strong>
+            </p>
+        </div>
+    </div>
+
+    <!-- Админ-панель -->
+    <div class="admin-wrapper" id="adminWrapper">
+        <header class="admin-header">
+            <div class="container">
+                <h1><i class="fas fa-cog"></i> Панель управления</h1>
+                <div class="admin-actions">
+                    <a href="index.html" class="btn-admin secondary" target="_blank">
+                        <i class="fas fa-external-link-alt"></i> Открыть сайт
+                    </a>
+                    <button class="btn-admin danger" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i> Выйти
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="admin-main">
+            <div class="container">
+                <div class="admin-grid">
+                    <!-- Сайдбар -->
+                    <aside class="admin-sidebar">
+                        <ul class="admin-nav">
+                            <li><a href="#" data-section="hero" class="active"><i class="fas fa-home"></i> Главная секция</a></li>
+                            <li><a href="#" data-section="about"><i class="fas fa-user"></i> Обо мне</a></li>
+                            <li><a href="#" data-section="projects"><i class="fas fa-folder-open"></i> Проекты</a></li>
+                            <li><a href="#" data-section="images"><i class="fas fa-images"></i> Изображения</a></li>
+                            <li><a href="#" data-section="contacts"><i class="fas fa-address-card"></i> Контакты</a></li>
+                            <li><a href="#" data-section="settings"><i class="fas fa-sliders-h"></i> Настройки</a></li>
+                        </ul>
+                    </aside>
+
+                    <!-- Контент -->
+                    <div class="admin-content">
+                        <!-- Главная секция -->
+                        <section class="admin-section active" id="section-hero">
+                            <div class="section-header">
+                                <h2><i class="fas fa-home"></i> Главная секция (Hero)</h2>
+                            </div>
+                            <div class="form-group">
+                                <label for="heroSubtitle">Текст подзаголовка</label>
+                                <textarea id="heroSubtitle" placeholder="Введите подзаголовок"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Изображение для главной секции</label>
+                                <div class="image-upload" id="heroImageUpload">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    <p>Нажмите или перетащите изображение</p>
+                                    <input type="file" accept="image/*" id="heroImageInput">
+                                </div>
+                                <div class="image-preview" id="heroImagePreview"></div>
+                            </div>
+                            <div class="btn-group">
+                                <button class="btn-admin primary" id="saveHero"><i class="fas fa-save"></i> Сохранить</button>
+                            </div>
+                        </section>
+
+                        <!-- Обо мне -->
+                        <section class="admin-section" id="section-about">
+                            <div class="section-header">
+                                <h2><i class="fas fa-user"></i> Раздел «Обо мне»</h2>
+                            </div>
+                            <div class="form-group">
+                                <label for="aboutText">Текст о себе</label>
+                                <textarea id="aboutText" rows="4" placeholder="Расскажите о себе"></textarea>
+                            </div>
+                            <div class="btn-group">
+                                <button class="btn-admin primary" id="saveAbout"><i class="fas fa-save"></i> Сохранить</button>
+                            </div>
+                        </section>
+
+                        <!-- Проекты -->
+                        <section class="admin-section" id="section-projects">
+                            <div class="section-header">
+                                <h2><i class="fas fa-folder-open"></i> Управление проектами</h2>
+                            </div>
+                            <div class="project-list" id="projectList">
+                                <!-- Динамически заполняется -->
+                            </div>
+                            <div style="margin-top: 24px;">
+                                <button class="btn-admin primary" id="addProjectBtn"><i class="fas fa-plus"></i> Добавить проект</button>
+                            </div>
+                        </section>
+
+                        <!-- Изображения -->
+                        <section class="admin-section" id="section-images">
+                            <div class="section-header">
+                                <h2><i class="fas fa-images"></i> Загрузка изображений</h2>
+                            </div>
+                            <p style="color: var(--text-medium); margin-bottom: 20px;">
+                                Загружайте изображения для проектов. Они сохранятся в браузере и будут отображаться на сайте.
+                            </p>
+                            <div class="image-upload" id="multipleImagesUpload">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <p>Нажмите или перетащите изображения<br><small>Можно выбрать несколько файлов</small></p>
+                                <input type="file" accept="image/*" multiple id="multipleImagesInput">
+                            </div>
+                            <div class="image-preview" id="multipleImagesPreview"></div>
+                            <div class="btn-group">
+                                <button class="btn-admin primary" id="saveImages"><i class="fas fa-save"></i> Сохранить изображения</button>
+                            </div>
+                        </section>
+
+                        <!-- Контакты -->
+                        <section class="admin-section" id="section-contacts">
+                            <div class="section-header">
+                                <h2><i class="fas fa-address-card"></i> Контактная информация</h2>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="contactEmail">Email</label>
+                                    <input type="email" id="contactEmail" placeholder="email@example.com">
+                                </div>
+                                <div class="form-group">
+                                    <label for="contactPhone">Телефон</label>
+                                    <input type="tel" id="contactPhone" placeholder="+7 (XXX) XXX-XX-XX">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="contactLocation">Город</label>
+                                <input type="text" id="contactLocation" placeholder="Москва, Россия">
+                            </div>
+                            <div class="btn-group">
+                                <button class="btn-admin primary" id="saveContacts"><i class="fas fa-save"></i> Сохранить контакты</button>
+                            </div>
+                        </section>
+
+                        <!-- Настройки -->
+                        <section class="admin-section" id="section-settings">
+                            <div class="section-header">
+                                <h2><i class="fas fa-sliders-h"></i> Настройки</h2>
+                            </div>
+                            <div class="form-group">
+                                <label for="adminName">Имя на сайте</label>
+                                <input type="text" id="adminName" placeholder="Ваше имя">
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="primaryColor">Основной цвет</label>
+                                    <input type="color" id="primaryColor" value="#5B7FA3">
+                                </div>
+                                <div class="form-group">
+                                    <label for="bgColor">Фоновый цвет</label>
+                                    <input type="color" id="bgColor" value="#F7FAFC">
+                                </div>
+                            </div>
+                            <div class="btn-group">
+                                <button class="btn-admin primary" id="saveSettings"><i class="fas fa-save"></i> Сохранить настройки</button>
+                                <button class="btn-admin secondary" id="resetSettings"><i class="fas fa-undo"></i> Сбросить</button>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast уведомления -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Сохранено!</span>
+    </div>
+
+    <!-- Модальное окно редактирования проекта -->
+    <div id="projectModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: var(--bg-white); border-radius: var(--radius-lg); padding: 32px; max-width: 500px; width: 90%; max-height: 90vh; overflow-y: auto;">
+            <h3 style="margin-bottom: 24px; font-size: 1.25rem;" id="modalTitle">Редактировать проект</h3>
+            <input type="hidden" id="editProjectId">
+            <div class="form-group">
+                <label for="projectName">Название проекта</label>
+                <input type="text" id="projectName" placeholder="Название">
+            </div>
+            <div class="form-group">
+                <label for="projectLocation">Местоположение</label>
+                <input type="text" id="projectLocation" placeholder="Город">
+            </div>
+            <div class="form-group">
+                <label for="projectDescription">Описание</label>
+                <textarea id="projectDescription" rows="4" placeholder="Описание проекта"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Изображение проекта</label>
+                <div class="image-upload" id="projectImageUpload">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <p>Нажмите для загрузки</p>
+                    <input type="file" accept="image/*" id="projectImageInput">
+                </div>
+                <div class="image-preview" id="projectImagePreview"></div>
+            </div>
+            <div class="btn-group">
+                <button class="btn-admin primary" id="saveProjectBtn"><i class="fas fa-save"></i> Сохранить</button>
+                <button class="btn-admin secondary" id="cancelProjectBtn"><i class="fas fa-times"></i> Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/admin.js"></script>
+</body>
+</html>
